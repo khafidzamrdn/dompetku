@@ -1,10 +1,27 @@
-# Dompetku
+# DompetKu
 
-Aplikasi Android pencatat keuangan pribadi berbasis **Kotlin + Jetpack Compose**.
+Aplikasi Android pencatat keuangan pribadi yang modern, ringan, dan **offline-first**.
+Dibangun dengan **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, dan **Navigation Compose** dengan arsitektur **MVVM**.
+
+## Fitur
+
+- **Dashboard** — saldo total, pemasukan & pengeluaran bulan ini, ringkasan grafik 7 hari terakhir, transaksi terbaru, dan tombol tambah transaksi.
+- **Transaksi** — tambah, edit, dan hapus dengan konfirmasi; filter Semua/Pemasukan/Pengeluaran; nominal Rupiah, kategori, keterangan, dan tanggal.
+- **Kategori bawaan** — Makanan, Transportasi, Pendidikan, Kesehatan, Hiburan, Belanja, Tagihan, Gaji, Hadiah, Lainnya.
+- **Statistik** — tampilan mingguan & bulanan, grafik pemasukan/pengeluaran, arus kas bersih, dan distribusi pengeluaran per kategori.
+- **Anggaran** — anggaran bulanan, jumlah terpakai, sisa anggaran, peringatan saat mencapai 80%, dan penanda saat anggaran terlampaui.
+- **Pengaturan** — mode tema (Ikuti Sistem/Terang/Gelap), ekspor CSV, backup & restore lokal (JSON), dan mata uang IDR.
+- **Offline penuh** — seluruh data tersimpan di Room Database dan DataStore perangkat.
+
+## Teknologi
+
+- Minimum SDK 26 (Android 8.0), target SDK 35
+- Nominal uang disimpan sebagai `Long` Rupiah (tanpa floating-point)
+- Unit test untuk perhitungan keuangan, format Rupiah, CSV, backup/restore, dan Room DAO (Robolectric)
 
 ## Build APK lewat GitHub Actions
 
-Build dilakukan otomatis di GitHub, tidak perlu Android SDK di perangkat lokal.
+Build dan pengujian dilakukan otomatis di GitHub, tidak perlu Android SDK di perangkat lokal.
 
 1. Buka tab **Actions** di repository ini.
 2. Pilih workflow **Build APK**.
@@ -22,5 +39,8 @@ git push origin v1.0.0
 
 ## Struktur project
 
-- `app/` — kode aplikasi Android (Kotlin, Jetpack Compose, Material 3)
-- `.github/workflows/build-apk.yml` — workflow build APK di GitHub Actions
+- `app/src/main/java/com/khafidzamrdn/dompetku/domain/` — model, perhitungan keuangan, format Rupiah & tanggal
+- `app/src/main/java/com/khafidzamrdn/dompetku/data/` — Room, repository, DataStore, CSV, backup/restore
+- `app/src/main/java/com/khafidzamrdn/dompetku/ui/` — ViewModel + layar Compose (dashboard, transaksi, form, statistik, anggaran, pengaturan)
+- `app/src/test/` — unit test
+- `.github/workflows/build-apk.yml` — test + build APK di GitHub Actions
