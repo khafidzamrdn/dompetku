@@ -48,7 +48,8 @@ android {
     }
 }
 
-val robolectricSdk by configurations.creating
+val robolectricSdk14 by configurations.creating
+val robolectricSdk15 by configurations.creating
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
@@ -84,13 +85,15 @@ dependencies {
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.room:room-testing:2.6.1")
 
-    // Pre-resolve the Android 14 runtime jar so Robolectric tests run without extra network fetches.
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+    // Pre-resolve runtime Android 14 (test SDK) dan Android 15 (resource compile SDK)
+    // agar pengujian Robolectric berjalan sepenuhnya offline di CI.
+    add("robolectricSdk14", "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    add("robolectricSdk15", "org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
 }
 
 val copyRobolectricSdk by tasks.registering(Copy::class) {
-    from(robolectricSdk)
+    from(robolectricSdk14)
+    from(robolectricSdk15)
     into(layout.buildDirectory.dir("robolectric-deps"))
 }
 
