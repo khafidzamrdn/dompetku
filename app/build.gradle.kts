@@ -100,4 +100,14 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
         "robolectric.dependency.dir",
         layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
     )
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+    }
+    doFirst {
+        val dir = layout.buildDirectory.dir("robolectric-deps").get().asFile
+        println("Robolectric deps dir: ${dir.absolutePath}")
+        println("Robolectric deps files: " + dir.listFiles()?.joinToString { it.name })
+    }
 }
