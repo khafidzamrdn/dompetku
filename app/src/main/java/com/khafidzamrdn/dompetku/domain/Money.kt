@@ -38,7 +38,7 @@ object Money {
             absolute >= 1_000_000_000L -> sign + compact(absolute, 1_000_000_000L, "M")
             absolute >= 1_000_000L -> sign + compact(absolute, 1_000_000L, "jt")
             absolute >= 1_000L -> sign + compact(absolute, 1_000L, "rb")
-            else -> "$sign Rp $absolute"
+            else -> "${sign}Rp $absolute"
         }
     }
 
