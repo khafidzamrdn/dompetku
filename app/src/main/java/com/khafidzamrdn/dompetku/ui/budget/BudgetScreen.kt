@@ -1,6 +1,5 @@
 package com.khafidzamrdn.dompetku.ui.budget
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,19 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -48,18 +43,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khafidzamrdn.dompetku.domain.BudgetLevel
 import com.khafidzamrdn.dompetku.domain.Money
-import com.khafidzamrdn.dompetku.ui.components.AppCard
 import com.khafidzamrdn.dompetku.ui.components.EmptyState
-import com.khafidzamrdn.dompetku.ui.theme.LocalDompetkuColors
+import com.khafidzamrdn.dompetku.ui.components.Hairline
+import com.khafidzamrdn.dompetku.ui.components.WarningBanner
+import com.khafidzamrdn.dompetku.ui.components.amountSize
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,7 +76,7 @@ fun BudgetScreen(
                 title = {
                     Text(
                         text = "Anggaran",
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                 },
                 navigationIcon = {
@@ -94,6 +89,7 @@ fun BudgetScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
             )
         },
@@ -105,7 +101,10 @@ fun BudgetScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(
+                    modifier = Modifier.size(28.dp),
+                    strokeWidth = 2.dp,
+                )
             }
         } else {
             Column(
@@ -116,79 +115,36 @@ fun BudgetScreen(
                     .navigationBarsPadding()
                     .padding(horizontal = 20.dp)
                     .padding(top = 8.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                BudgetHeroCard(
-                    state = state,
-                    onEdit = { showEditDialog = true },
-                )
-
-                if (state.budget > 0L) {
-                    AppCard {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                text = "Rincian Anggaran",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            DetailRow(
-                                label = "Anggaran bulanan",
-                                value = Money.formatRupiah(state.budget),
-                            )
-                            DetailRow(
-                                label = "Sudah terpakai",
-                                value = Money.formatRupiah(state.status.used),
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-                            DetailRow(
-                                label = if (state.status.remaining >= 0L) "Sisa anggaran" else "Kelebihan pengeluaran",
-                                value = Money.formatRupiah(abs(state.status.remaining)),
-                                valueColor = if (state.status.remaining < 0L) LocalDompetkuColors.current.expense else MaterialTheme.colorScheme.onSurface,
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                OutlinedButton(
-                                    onClick = { showEditDialog = true },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(14.dp),
-                                ) {
-                                    Text("Ubah Anggaran")
-                                }
-                                TextButton(
-                                    onClick = { showClearDialog = true },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(
-                                        text = "Hapus",
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                if (state.budget <= 0L) {
+                    EmptyState(
+                        title = "Belum ada anggaran bulanan",
+                        message = "Tetapkan batas pengeluaran bulanan agar sisa anggaran terlihat dan peringatan muncul saat pengeluaran mencapai 80%.",
+                        icon = Icons.Rounded.AccountBalanceWallet,
+                        actionLabel = "Atur anggaran",
+                        onAction = { showEditDialog = true },
+                    )
+                } else {
+                    BudgetOverview(
+                        state = state,
+                        onEdit = { showEditDialog = true },
+                        onClear = { showClearDialog = true },
+                    )
                 }
 
-                AppCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Text(
-                            text = "Cara kerja peringatan",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "DompetKu memberi peringatan saat pengeluaran bulan ini mencapai 80% dari anggaran, dan menandainya merah ketika anggaran terlampaui.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Cara peringatan bekerja",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Peringatan muncul saat pengeluaran bulan ini mencapai 80% dari anggaran. Saat pengeluaran melebihi anggaran, status berubah menjadi terlampaui.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -208,8 +164,9 @@ fun BudgetScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text("Hapus anggaran bulanan?") },
-            text = { Text("Anggaran bulanan akan dihapus. Transaksi dan saldo tidak terpengaruh.") },
+            text = { Text("Batas anggaran akan dihapus. Transaksi dan saldo tidak berubah.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -217,7 +174,7 @@ fun BudgetScreen(
                         viewModel.clearBudget()
                     },
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text("Hapus", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -230,120 +187,119 @@ fun BudgetScreen(
 }
 
 @Composable
-private fun BudgetHeroCard(
+private fun BudgetOverview(
     state: BudgetUiState,
     onEdit: () -> Unit,
+    onClear: () -> Unit,
 ) {
-    val extra = LocalDompetkuColors.current
     val status = state.status
-
-    if (state.budget <= 0L) {
-        AppCard {
-            EmptyState(
-                title = "Belum ada anggaran bulanan",
-                message = "Tetapkan batas pengeluaran bulanan agar kamu bisa memantau sisa uang dan mendapat peringatan saat mendekati batas.",
-                icon = Icons.Rounded.AccountBalanceWallet,
-                actionLabel = "Atur Anggaran",
-                onAction = onEdit,
-            )
-        }
-        return
-    }
-
-    val progressColor = when (status.level) {
-        BudgetLevel.OVER -> extra.expense
-        BudgetLevel.WARNING -> extra.warning
-        else -> MaterialTheme.colorScheme.primary
-    }
     val percent = (status.ratio * 100).toInt()
+    val remainingText = Money.formatRupiah(abs(status.remaining))
 
-    AppCard {
-        Column(modifier = Modifier.padding(20.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = if (status.remaining >= 0L) {
+                "Sisa anggaran · ${state.monthLabel}"
+            } else {
+                "Melebihi anggaran · ${state.monthLabel}"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = remainingText,
+            style = MaterialTheme.typography.displaySmall.copy(
+                fontSize = amountSize(remainingText, large = true),
+            ),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(18.dp))
+        LinearProgressIndicator(
+            progress = { status.ratio.coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .clip(RoundedCornerShape(2.dp)),
+            color = MaterialTheme.colorScheme.onSurface,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            strokeCap = StrokeCap.Butt,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = "Anggaran Bulanan",
-                style = MaterialTheme.typography.labelMedium,
+                text = "Terpakai ${Money.formatRupiah(status.used)} dari ${Money.formatRupiah(status.budget)}",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.width(12.dp))
             Text(
-                text = state.monthLabel,
-                style = MaterialTheme.typography.titleSmall,
+                text = "$percent%",
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.height(18.dp))
-            Text(
-                text = if (status.remaining >= 0L) "Sisa Anggaran" else "Melebihi Anggaran",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        }
+
+        if (status.level == BudgetLevel.WARNING) {
+            Spacer(Modifier.height(14.dp))
+            WarningBanner(
+                text = "Pengeluaran sudah $percent% dari anggaran bulan ini.",
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = Money.formatRupiah(abs(status.remaining)),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (status.remaining < 0L) extra.expense else MaterialTheme.colorScheme.onSurface,
+        } else if (status.level == BudgetLevel.OVER) {
+            Spacer(Modifier.height(14.dp))
+            WarningBanner(
+                text = "Anggaran bulan ini terlampaui sebesar $remainingText.",
+                strong = true,
             )
-            Spacer(Modifier.height(16.dp))
-            LinearProgressIndicator(
-                progress = { status.ratio.coerceIn(0f, 1f) },
+        }
+
+        Spacer(Modifier.height(22.dp))
+        Hairline()
+        DetailRow(
+            label = "Anggaran bulanan",
+            value = Money.formatRupiah(state.budget),
+        )
+        DetailRow(
+            label = "Sudah terpakai",
+            value = Money.formatRupiah(status.used),
+        )
+        Hairline()
+        DetailRow(
+            label = if (status.remaining >= 0L) "Sisa anggaran" else "Kelebihan pengeluaran",
+            value = remainingText,
+            emphasize = true,
+        )
+
+        Spacer(Modifier.height(22.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Button(
+                onClick = onEdit,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(CircleShape),
-                color = progressColor,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeCap = StrokeCap.Round,
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                    .weight(1f)
+                    .height(48.dp),
+                shape = RoundedCornerShape(10.dp),
             ) {
-                Text(
-                    text = "Terpakai ${Money.formatRupiah(status.used)}",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "$percent%",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = progressColor,
-                )
+                Text("Ubah anggaran", fontWeight = FontWeight.SemiBold)
             }
-            if (status.level == BudgetLevel.WARNING || status.level == BudgetLevel.OVER) {
-                Spacer(Modifier.height(16.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = progressColor.copy(alpha = 0.12f),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Warning,
-                            contentDescription = null,
-                            tint = progressColor,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (status.level == BudgetLevel.OVER) {
-                                "Anggaran bulan ini sudah terlampaui. Coba kurangi pengeluaran tidak penting."
-                            } else {
-                                "Pengeluaranmu sudah mencapai $percent% dari anggaran bulan ini."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
-                            color = progressColor,
-                        )
-                    }
-                }
+            OutlinedButton(
+                onClick = onClear,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text("Hapus")
             }
         }
     }
@@ -353,10 +309,12 @@ private fun BudgetHeroCard(
 private fun DetailRow(
     label: String,
     value: String,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+    emphasize: Boolean = false,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -365,11 +323,16 @@ private fun DetailRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.width(12.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (emphasize) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.bodyMedium
+            },
             fontWeight = FontWeight.SemiBold,
-            color = valueColor,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -385,7 +348,8 @@ private fun BudgetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Atur Anggaran Bulanan") },
+        shape = RoundedCornerShape(16.dp),
+        title = { Text("Atur anggaran bulanan") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -400,18 +364,19 @@ private fun BudgetDialog(
                         error = null
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nominal anggaran") },
-                    prefix = { Text("Rp ") },
+                    placeholder = { Text("0") },
+                    prefix = { Text("Rp ", fontWeight = FontWeight.SemiBold) },
                     singleLine = true,
                     isError = error != null,
+                    textStyle = MaterialTheme.typography.titleMedium,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                 )
                 if (error != null) {
                     Text(
                         text = error.orEmpty(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -427,7 +392,7 @@ private fun BudgetDialog(
                     }
                 },
             ) {
-                Text("Simpan")
+                Text("Simpan", fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {

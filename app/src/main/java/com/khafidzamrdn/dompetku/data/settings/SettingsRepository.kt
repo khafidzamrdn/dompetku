@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("Ikuti Sistem"),
+    SYSTEM("Ikuti sistem"),
     LIGHT("Terang"),
     DARK("Gelap"),
 }

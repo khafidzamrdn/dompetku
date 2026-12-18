@@ -55,12 +55,12 @@ class StatsViewModel(
             StatsPeriod.MONTHLY -> FinanceCalculator.monthlyChart(transactions, currentMonth, 6)
         }
         val periodLabel = when (selectedPeriod) {
-            StatsPeriod.WEEKLY -> "Minggu Ini"
-            StatsPeriod.MONTHLY -> "Bulan Ini (${DateUtils.formatMonthYear(currentMonth)})"
+            StatsPeriod.WEEKLY -> "Minggu ini"
+            StatsPeriod.MONTHLY -> "Bulan ini (${DateUtils.formatMonthYear(currentMonth)})"
         }
         val chartTitle = when (selectedPeriod) {
-            StatsPeriod.WEEKLY -> "Arus Kas Minggu Ini"
-            StatsPeriod.MONTHLY -> "Tren 6 Bulan Terakhir"
+            StatsPeriod.WEEKLY -> "Arus kas minggu ini"
+            StatsPeriod.MONTHLY -> "Tren 6 bulan terakhir"
         }
         StatsUiState(
             isLoading = false,

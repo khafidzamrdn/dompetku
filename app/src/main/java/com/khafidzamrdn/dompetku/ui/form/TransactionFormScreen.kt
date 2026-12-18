@@ -1,7 +1,6 @@
 package com.khafidzamrdn.dompetku.ui.form
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -35,8 +35,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -65,10 +63,10 @@ import com.khafidzamrdn.dompetku.domain.DateUtils
 import com.khafidzamrdn.dompetku.domain.Money
 import com.khafidzamrdn.dompetku.domain.model.Category
 import com.khafidzamrdn.dompetku.domain.model.TransactionType
-import com.khafidzamrdn.dompetku.ui.components.AppCard
 import com.khafidzamrdn.dompetku.ui.components.EmptyState
 import com.khafidzamrdn.dompetku.ui.components.categoryIcon
-import com.khafidzamrdn.dompetku.ui.theme.LocalDompetkuColors
+
+private val typeOptions = listOf(TransactionType.EXPENSE, TransactionType.INCOME)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -78,7 +76,6 @@ fun TransactionFormScreen(
     onFinished: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val extra = LocalDompetkuColors.current
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -94,8 +91,8 @@ fun TransactionFormScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (state.isEditing) "Edit Transaksi" else "Tambah Transaksi",
-                        fontWeight = FontWeight.SemiBold,
+                        text = if (state.isEditing) "Edit transaksi" else "Tambah transaksi",
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                 },
                 navigationIcon = {
@@ -115,13 +112,14 @@ fun TransactionFormScreen(
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,
                                 contentDescription = "Hapus transaksi",
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
             )
         },
@@ -134,7 +132,10 @@ fun TransactionFormScreen(
                         .padding(innerPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(28.dp),
+                        strokeWidth = 2.dp,
+                    )
                 }
             }
 
@@ -143,18 +144,16 @@ fun TransactionFormScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
-                        .padding(20.dp),
+                        .padding(horizontal = 20.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppCard {
-                        EmptyState(
-                            title = "Transaksi tidak ditemukan",
-                            message = state.formError ?: "Transaksi mungkin sudah dihapus.",
-                            icon = Icons.Rounded.ErrorOutline,
-                            actionLabel = "Kembali",
-                            onAction = onBack,
-                        )
-                    }
+                    EmptyState(
+                        title = "Transaksi tidak ditemukan",
+                        message = state.formError ?: "Transaksi mungkin sudah dihapus dari perangkat ini.",
+                        icon = Icons.Rounded.ErrorOutline,
+                        actionLabel = "Kembali",
+                        onAction = onBack,
+                    )
                 }
             }
 
@@ -168,34 +167,40 @@ fun TransactionFormScreen(
                         .imePadding()
                         .padding(horizontal = 20.dp)
                         .padding(top = 8.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "Jenis Transaksi",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        FieldLabel("Jenis transaksi")
+                        Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TransactionType.entries.forEach { type ->
+                            typeOptions.forEach { type ->
                                 val selected = state.type == type
-                                val accent = if (type == TransactionType.INCOME) extra.income else extra.expense
                                 Surface(
                                     onClick = { viewModel.onTypeChange(type) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = if (selected) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(
-                                        width = if (selected) 1.5.dp else 1.dp,
-                                        color = if (selected) accent else MaterialTheme.colorScheme.outlineVariant,
-                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                    contentColor = if (selected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    border = if (selected) {
+                                        null
+                                    } else {
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    },
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(vertical = 14.dp),
                                         horizontalArrangement = Arrangement.Center,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
@@ -206,15 +211,12 @@ fun TransactionFormScreen(
                                                 Icons.Rounded.TrendingDown
                                             },
                                             contentDescription = null,
-                                            tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(18.dp),
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Text(
                                             text = type.label,
                                             style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                 }
@@ -222,124 +224,179 @@ fun TransactionFormScreen(
                         }
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        FieldLabel("Nominal")
+                        Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
                             value = Money.formatInput(state.amountDigits),
                             onValueChange = viewModel::onAmountChange,
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Nominal") },
+                            placeholder = { Text("0") },
                             prefix = {
                                 Text(
                                     text = "Rp ",
                                     fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                             },
-                            placeholder = { Text("0") },
                             singleLine = true,
                             isError = state.amountError != null,
-                            textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            textStyle = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                            ),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(10.dp),
                         )
                         if (state.amountError != null) {
-                            Text(
-                                text = state.amountError.orEmpty(),
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "Kategori",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Category.forType(state.type).forEach { category ->
-                                FilterChip(
-                                    selected = state.category == category,
-                                    onClick = { viewModel.onCategorySelected(category) },
-                                    label = { Text(category.label) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = categoryIcon(category),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                        )
-                                    },
-                                    shape = RoundedCornerShape(50),
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ErrorOutline,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = state.amountError.orEmpty(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                         }
                     }
 
-                    Box {
-                        OutlinedTextField(
-                            value = DateUtils.formatDate(state.date),
-                            onValueChange = {},
-                            readOnly = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Tanggal") },
-                            trailingIcon = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        FieldLabel("Kategori")
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Category.forType(state.type).forEach { category ->
+                                val selected = state.category == category
+                                Surface(
+                                    onClick = { viewModel.onCategorySelected(category) },
+                                    modifier = Modifier.heightIn(min = 44.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                    contentColor = if (selected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    border = if (selected) {
+                                        null
+                                    } else {
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(
+                                            imageVector = categoryIcon(category),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = category.label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        FieldLabel("Tanggal")
+                        Spacer(Modifier.height(8.dp))
+                        Surface(
+                            onClick = { showDatePicker = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = DateUtils.formatDate(state.date),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
                                 Icon(
                                     imageVector = Icons.Rounded.CalendarMonth,
-                                    contentDescription = null,
+                                    contentDescription = "Pilih tanggal",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
                                 )
-                            },
-                            shape = RoundedCornerShape(16.dp),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clip(RoundedCornerShape(16.dp))
-                                .clickable { showDatePicker = true },
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        FieldLabel("Keterangan (opsional)")
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = state.note,
+                            onValueChange = viewModel::onNoteChange,
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Contoh: makan siang") },
+                            maxLines = 4,
+                            shape = RoundedCornerShape(10.dp),
                         )
                     }
 
-                    OutlinedTextField(
-                        value = state.note,
-                        onValueChange = viewModel::onNoteChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Keterangan (opsional)") },
-                        placeholder = { Text("Contoh: Makan siang") },
-                        maxLines = 3,
-                        shape = RoundedCornerShape(16.dp),
-                    )
-
                     if (state.formError != null) {
-                        Text(
-                            text = state.formError.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.ErrorOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = state.formError.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
 
                     Button(
                         onClick = viewModel::save,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(54.dp),
+                            .height(52.dp),
                         enabled = !state.isSaving && !state.isDeleting,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(10.dp),
                     ) {
                         if (state.isSaving) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                             Spacer(Modifier.width(10.dp))
                         }
                         Text(
-                            text = if (state.isEditing) "Simpan Perubahan" else "Simpan Transaksi",
-                            fontWeight = FontWeight.SemiBold,
+                            text = if (state.isEditing) "Simpan perubahan" else "Simpan transaksi",
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -353,6 +410,7 @@ fun TransactionFormScreen(
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
+            shape = RoundedCornerShape(16.dp),
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -362,7 +420,7 @@ fun TransactionFormScreen(
                         showDatePicker = false
                     },
                 ) {
-                    Text("Pilih")
+                    Text("Pilih", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -381,6 +439,7 @@ fun TransactionFormScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            shape = RoundedCornerShape(16.dp),
             title = { Text("Hapus transaksi?") },
             text = { Text("Transaksi ini akan dihapus permanen dan saldo akan disesuaikan.") },
             confirmButton = {
@@ -390,7 +449,7 @@ fun TransactionFormScreen(
                         viewModel.delete()
                     },
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text("Hapus", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -400,4 +459,14 @@ fun TransactionFormScreen(
             },
         )
     }
+}
+
+@Composable
+private fun FieldLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

@@ -22,6 +22,8 @@ data class TransactionsUiState(
     val filter: TransactionFilter = TransactionFilter.ALL,
     val transactions: List<Transaction> = emptyList(),
     val totalCount: Int = 0,
+    val incomeCount: Int = 0,
+    val expenseCount: Int = 0,
 )
 
 class TransactionsViewModel(
@@ -44,6 +46,8 @@ class TransactionsViewModel(
             filter = selectedFilter,
             transactions = filtered,
             totalCount = transactions.size,
+            incomeCount = transactions.count { it.type == TransactionType.INCOME },
+            expenseCount = transactions.count { it.type == TransactionType.EXPENSE },
         )
     }.stateIn(
         scope = viewModelScope,

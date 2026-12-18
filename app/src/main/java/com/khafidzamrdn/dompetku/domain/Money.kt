@@ -42,6 +42,21 @@ object Money {
         }
     }
 
+    fun formatSignedRupiah(amount: Long): String = when {
+        amount > 0L -> "+${formatRupiah(amount)}"
+        amount < 0L -> "−${formatRupiah(absoluteAmount(amount))}"
+        else -> formatRupiah(0L)
+    }
+
+    fun formatSignedCompactRupiah(amount: Long): String = when {
+        amount > 0L -> "+${formatCompactRupiah(amount)}"
+        amount < 0L -> "−${formatCompactRupiah(absoluteAmount(amount))}"
+        else -> formatCompactRupiah(0L)
+    }
+
+    private fun absoluteAmount(amount: Long): Long =
+        if (amount == Long.MIN_VALUE) Long.MAX_VALUE else kotlin.math.abs(amount)
+
     private fun compact(absolute: Long, unit: Long, suffix: String): String {
         val tenths = (absolute + unit / 20L) / (unit / 10L)
         val whole = tenths / 10L

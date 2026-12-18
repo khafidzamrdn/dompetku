@@ -1,7 +1,11 @@
 # DompetKu
 
-Aplikasi Android pencatat keuangan pribadi yang modern, ringan, dan **offline-first**.
+Aplikasi Android pencatat keuangan pribadi yang ringan dan **offline-first**.
 Dibangun dengan **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, dan **Navigation Compose** dengan arsitektur **MVVM**.
+
+## Desain
+
+Tampilan mengikuti bentuk buku kas: kertas putih, tinta hitam, garis tipis pemisah baris, angka tabular rata kanan, dan satu aksi utama berwarna terbalik. Mode gelap memakai latar hampir hitam dengan tinta terang. Tanpa gradien, kartu berwarna, atau ikon dekoratif. Prinsip desain mengacu pada [richyrach/antislop](https://github.com/richyrach/antislop).
 
 ## Fitur
 

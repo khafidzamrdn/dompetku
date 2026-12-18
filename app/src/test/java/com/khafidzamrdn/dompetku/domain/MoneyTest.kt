@@ -37,6 +37,16 @@ class MoneyTest {
     }
 
     @Test
+    fun formatSignedRupiah_usesExplicitPlusAndMinus() {
+        assertEquals("+Rp 25.000", Money.formatSignedRupiah(25_000L))
+        assertEquals("−Rp 25.000", Money.formatSignedRupiah(-25_000L))
+        assertEquals("Rp 0", Money.formatSignedRupiah(0L))
+        assertEquals("+Rp 1,5 jt", Money.formatSignedCompactRupiah(1_500_000L))
+        assertEquals("−Rp 1,5 jt", Money.formatSignedCompactRupiah(-1_500_000L))
+        assertEquals("Rp 0", Money.formatSignedCompactRupiah(0L))
+    }
+
+    @Test
     fun formatCompactRupiah_usesIndonesianUnits() {
         assertEquals("Rp 999", Money.formatCompactRupiah(999L))
         assertEquals("Rp 15 rb", Money.formatCompactRupiah(15_000L))
