@@ -34,12 +34,14 @@ Build dan pengujian dilakukan otomatis di GitHub, tidak perlu Android SDK di per
 
 ### Release APK
 
-Push tag versi (contoh `v1.0.0`) untuk membuat GitHub Release yang otomatis melampirkan APK:
+Push tag versi (contoh `v1.2.0`) untuk membuat GitHub Release yang otomatis melampirkan APK rilis bertanda tangan:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
+
+APK rilis ditandatangani dengan keystore rilis yang disimpan sebagai GitHub Secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`). Keystore dan kata sandinya tidak disimpan di repository ini; simpan salinan cadangannya di tempat aman karena update berikutnya harus memakai keystore yang sama.
 
 ## Struktur project
 

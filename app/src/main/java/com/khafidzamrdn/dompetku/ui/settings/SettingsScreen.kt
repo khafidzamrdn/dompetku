@@ -226,7 +226,7 @@ fun SettingsScreen(
 
             SettingsSection(title = "Tentang") {
                 Text(
-                    text = "DompetKu 1.1.0",
+                    text = "DompetKu 1.2.0",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
